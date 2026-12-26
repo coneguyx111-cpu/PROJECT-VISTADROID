@@ -1,94 +1,42 @@
-# PROJECT-VISTADROID
-windows vista android rom, both sounds, icons, and layout are accurate or mobile adapted. hope u enjoy!
-
-PROJECT VISTADROID - GSI, 1.0 alpha 39
-For phones that came with Android 9 or newer
+PROJECT VISTADROID - GSI, version 1.0
 Based on LineageOS 20 (Android 13), AndyYan's arm64_bvS-vndklite build
 
 
-READ THIS FIRST
-  This GSI has never run on a phone. The files in it were checked, but nobody
-  has started it yet, so you would be the first. Back up everything you want
-  to keep, and only use a phone you know how to bring back to its original
-  firmware.
+THIS HAS NEVER RUN ON A PHONE. The files in it were checked, but nobody has
+started it yet. You are the first. Make a backup of everything you want to
+keep, and only use a phone you can bring back to its original firmware.
 
 
-WILL IT WORK ON MY PHONE?
-  It holds the parts for drivers from Android 9, 10, 11, 12 and 13.
-
-    came with 9 to 13, and runs 13 or older now   worth a try
-    came with 9 to 13, but was updated to 14+     may not start
-    came with 14 or newer                         don't expect it to start
-
-  What counts is the version it had when it was new, not only the one it has
-  now. Look your phone up on gsmarena.com if you aren't sure.
-  Don't put older firmware on your phone just to try this. Some phones refuse
-  to start for good after that.
-
-  You also need:
-  - An unlocked bootloader. Unlocking erases the phone, and some phones and
-    carriers don't allow it at all.
-  - The app "Treble Info" has to say arm64 and A/B.
-  - About 2.3 GB of room for the system.
+WHAT KIND OF PHONE
+  - Project Treble, 64 bit (arm64), system-as-root ("A/B" in Treble Info).
+    The app "Treble Info" tells you. It has to say arm64 and A/B.
+  - It came with Android 9 or newer.
+  - The bootloader is unlocked.
+  - The Galaxy S7 and S7 edge (Exynos) have none of this by themselves. They
+    have the ROM from this project. To test the GSI on one, see the end.
 
 
-WHAT YOU NEED
-  - VistaDroid-1.0-alpha39-GSI-arm64-ab.img.gz
-  - A PC with Google's "SDK Platform-Tools" (this is where fastboot is)
-  - 7-Zip
-  - The original firmware of your phone, for the way back
-  - vbmeta.img, taken from that same firmware
-
-
-WAY 1: TRY IT WITHOUT REPLACING YOUR ANDROID
-Only phones that came with Android 10 or newer, and not all of them.
+THE SAFE WAY: TRY IT WITHOUT REPLACING ANYTHING (DSU)
   1. Install "DSU Sideloader" (it is on GitHub, by VegaBobo).
-  2. Choose the .img.gz as it is and give it 16 GB or more for user data.
+  2. Choose VistaDroid-1.0-GSI-arm64-ab.img.gz and give it 16 GB or
+     more for user data.
   3. Restart into it from the notification. Restarting once more brings your
      own Android back.
+  Not every phone can do this.
 
 
-WAY 2: INSTALL IT (ERASES THE PHONE, AKA MOST REALISTIC EXPERIENCE)
-If there is a guide for installing a GSI on your exact phone, follow that one
-where it says something else.
-
-  Before you start: remove your Google account and your PIN from the phone,
-  and charge it to at least 50%.
-
-  Unpack the .gz with 7-Zip. You get a file that ends in .img. Put it and
-  vbmeta.img in the platform-tools folder and open a command prompt there.
-
-  CAME WITH ANDROID 10 OR NEWER
-    adb reboot bootloader
-    fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img
-    fastboot reboot fastboot
-    fastboot flash system VistaDroid-1.0-alpha39-GSI-arm64-ab.img
-    fastboot -w
-    fastboot reboot
-
-    "Not enough space to resize partition"?
-    fastboot getvar current-slot              (says a or b, or nothing)
-    fastboot delete-logical-partition product_a
-    Use product_b if it said b, or only product if it said nothing. Then
-    flash system again.
-
-  CAME WITH ANDROID 9
-    Most of these have no "fastboot reboot fastboot", so everything happens
-    in the bootloader:
-    adb reboot bootloader
-    fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img
-    fastboot flash system VistaDroid-1.0-alpha39-GSI-arm64-ab.img
-    fastboot -w
-    fastboot reboot
-    If it says that there is no vbmeta partition, leave that line out.
-    If the image is too big for the system partition, it won't fit on this
-    phone.
-
-  SAMSUNG
-    Samsung phones have no fastboot. You need TWRP for your exact model:
-    Install > Install Image > the .img > System Image, then
-    Wipe > Format Data > type yes. Unlocking the bootloader breaks Knox for
-    good, so Samsung Pay and Secure Folder won't come back.
+THE REAL WAY: FASTBOOT (ERASES THE PHONE)
+  1. Unpack the .gz with 7-Zip. You get a file that ends in .img.
+  2. Restart the phone into fastbootd:   fastboot reboot fastboot
+  3. fastboot flash system VistaDroid-1.0-GSI-arm64-ab.img
+     "Not enough space"?  fastboot delete-logical-partition product_a
+     (or product_b, whichever is active) and try again.
+  4. Many phones also need this, with the vbmeta.img of their own firmware:
+     fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img
+  5. fastboot -w        (this erases everything on the phone)
+  6. fastboot reboot
+  Your phone's own guide for installing a GSI comes first where it says
+  something else. Samsung phones use Odin or TWRP instead of fastboot.
 
 
 THE FIRST START
@@ -96,41 +44,50 @@ THE FIRST START
   still running after 20 minutes, it isn't going to work on this phone.
 
 
-BACK TO YOUR OWN ANDROID
-  Install the original firmware with the tool of your phone's maker, and erase
-  the phone once more. Don't lock the bootloader before the original Android
-  has started again, or the phone may not start at all.
-
-
 SOMETHING IS WRONG?
   The phone writes down its first eight starts. About three minutes after it
   has started you find the log here:
       VistaDroid\startup-log.txt      on the phone's storage
-  When Android never gets that far, connect it to a PC and try:
+  When Android never gets that far, connect it to a PC and use:
       adb root
       adb pull /data/local/vistadroid
-  Send the log together with the name of the phone and the Android version it
-  came with. It holds the names of installed programs and what they reported,
-  so look through it before you post it in public. Nothing is ever sent by
-  itself.
+  Send the log together with the name of the phone. It holds the names of
+  installed programs and what they reported, so look through it before you
+  post it in public. Nothing is ever sent by itself.
 
 
 GOOD TO KNOW
-  - There is no Play Store and there are no Google programs in it.
-  - USB debugging is on from the start and doesn't ask before it trusts a PC.
-    That is how the log can be read when the phone gets stuck. Don't connect
-    the phone to a PC you don't trust, and don't make it your main phone.
-  - Banking programs will most likely refuse to run.
   - Back, Home and Recent programs are buttons along the bottom, with Vista's
     look. Recent programs opens Flip 3D. Your phone's own swiping is off.
-  - It has its own root helper and needs no Magisk. Other programs that want
-    root ask the superuser that is built into the GSI.
-  - Fingerprint, camera, calls and VoLTE depend on your phone's drivers. Any
-    of them can be missing.
+  - Because those buttons are there, Vista's taskbar stays on the desktop and
+    in VistaDroid's own programs.
+  - VistaDroid has its own root helper and needs no Magisk. Other programs
+    that want root ask the superuser that is built into the GSI.
+  - The LED light, the clock on the curved edge and the Vista charging screen
+    belong to the S7 edge and are not in here or do nothing.
+
+
+GALAXY S7 EDGE (EXYNOS), ONLY FOR TESTING
+  Kethen's project gives these phones the missing driver partition:
+      https://github.com/Kethen/herolte_treble
+  Its page comes first where it says something else. S7: herolte files,
+  S7 edge: hero2lte files.
+  1. Back up everything in TWRP to an SD card, and copy your photos and files
+     to a PC. TWRP's backup leaves those out, and step 4 erases them.
+  2. Flash TWRP 3.6.2_9-0. The newest one is too big.
+  3. Flash twrp_patcher.zip. The phone restarts into TWRP by itself.
+  4. Wipe > Format Data > type yes. Restart into TWRP again.
+  5. Flash the vndk32 vendor for hero2lte.
+     From here on don't wipe Cache: the drivers live there now.
+  6. Install > Install Image > the .img (unpacked) > System Image.
+  7. Flash phh_aosp13_patcher.zip. Restart.
+  Back to the normal ROM: flash the newest TWRP, change Cache's file system
+  to ext4 (Wipe > Advanced Wipe > Cache > Repair or Change File System),
+  Format Data, then flash the ROM or restore the backup.
+  ADB over the USB cable doesn't work there, so use the log on the storage.
 
 
 VistaDroid is a fan project. It isn't made, sold or supported by Microsoft.
 Windows Vista, its pictures, sounds and names are the property of Microsoft
 Corporation. All credit for them goes to Microsoft.
 LineageOS, AndyYan, phhusson and everyone behind Treble: thank you.
-
